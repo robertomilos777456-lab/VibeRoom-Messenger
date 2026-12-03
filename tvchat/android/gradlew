@@ -1,0 +1,45 @@
+#!/bin/sh
+
+# Тонкий лаунчер Gradle для macOS/Linux и CI.
+# Сам по себе скачивает дистрибутив, указанный в
+# gradle/wrapper/gradle-wrapper.properties, и запускает его.
+# (Официальные обёртки Gradle генерируются командой gradle/bootstrap-wrapper.sh.)
+
+set -e
+
+APP_HOME=$(cd "${0%/*}" >/dev/null && pwd -P)
+PROPS="$APP_HOME/gradle/wrapper/gradle-wrapper.properties"
+
+if [ ! -f "$PROPS" ]; then
+    echo "gradle-wrapper.properties not found in $APP_HOME/gradle/wrapper" >&2
+    exit 1
+fi
+
+DIST_URL=$(grep '^distributionUrl=' "$PROPS" | cut -d'=' -f2- | sed 's/\\//g')
+DIST_NAME=$(basename "$DIST_URL")
+CACHE="${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/$DIST_NAME"
+ZIP="$CACHE/$DIST_NAME"
+GRADLE_BIN="$CACHE/gradle/bin/gradle"
+
+if [ ! -x "$GRADLE_BIN" ]; then
+    mkdir -p "$CACHE"
+    if [ ! -f "$ZIP" ]; then
+        echo "Downloading $DIST_URL" >&2
+        if command -v curl >/dev/null 2>&1; then
+            curl -fsSL "$DIST_URL" -o "$ZIP"
+        elif command -v wget >/dev/null 2>&1; then
+            wget -qO "$ZIP" "$DIST_URL"
+        else
+            echo "curl or wget is required" >&2
+            exit 1
+        fi
+    fi
+    rm -rf "$CACHE/tmp-extract"
+    mkdir -p "$CACHE/tmp-extract"
+    unzip -q "$ZIP" -d "$CACHE/tmp-extract"
+    rm -rf "$CACHE/gradle"
+    mv "$CACHE/tmp-extract"/* "$CACHE/gradle"
+    rm -rf "$CACHE/tmp-extract"
+fi
+
+exec "$GRADLE_BIN" "$@"

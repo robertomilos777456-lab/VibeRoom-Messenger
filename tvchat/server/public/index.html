@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>TVChat — чат с телевизором</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ЭКРАН 1: вход -->
+  <div id="screen-join" class="screen">
+    <div class="brand">
+      <div class="logo">📺</div>
+      <h1>TVChat</h1>
+      <p class="muted">Чат с телевизором</p>
+    </div>
+
+    <form id="join-form" autocomplete="off">
+      <label class="label" for="code">Код комнаты с телевизора</label>
+      <input id="code" name="code" class="input code-input" inputmode="text"
+             autocapitalize="characters" autocomplete="off" spellcheck="false"
+             maxlength="10" placeholder="ABC123" required>
+
+      <label class="label" for="name">Как тебя звать</label>
+      <input id="name" name="name" class="input" maxlength="24"
+             placeholder="Друг" required>
+
+      <button class="btn btn-primary" type="submit">Войти в чат</button>
+    </form>
+
+    <p id="join-status" class="status"></p>
+
+    <details class="howto">
+      <summary>Где взять код?</summary>
+      <p>Код показывается на телевизоре при запуске приложения. Его также можно передать ссылкой:</p>
+      <code id="example-link">https://tvchat.example/?room=ABC123</code>
+    </details>
+  </div>
+
+  <!-- ЭКРАН 2: чат -->
+  <div id="screen-chat" class="screen screen-chat hidden">
+    <header class="topbar">
+      <button id="btn-back" class="icon-btn" title="Выйти">←</button>
+      <div class="topbar-center">
+        <div class="room-title">Комната <span id="room-code">—</span></div>
+        <div id="presence" class="presence">нет связи</div>
+      </div>
+      <div id="conn-dot" class="conn-dot off" title="Соединение"></div>
+    </header>
+
+    <main id="messages" class="messages" aria-live="polite"></main>
+
+    <div id="typing" class="typing"></div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <textarea id="text" class="composer-input" rows="1" maxlength="500"
+                placeholder="Сообщение..." enterkeyhint="send"></textarea>
+      <button class="btn btn-send" type="submit" title="Отправить">➤</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

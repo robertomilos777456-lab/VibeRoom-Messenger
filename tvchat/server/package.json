@@ -1,0 +1,17 @@
+{
+  "name": "tvchat-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TVChat — минималистичный мессенджер для Android TV и телефона на Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "kv:create": "wrangler kv namespace create ROOM_CODES",
+    "test": "node --import ./test/loader-register.mjs test/shared.test.mjs && node --import ./test/loader-register.mjs test/room.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}
